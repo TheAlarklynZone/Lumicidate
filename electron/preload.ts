@@ -1,10 +1,13 @@
 import { contextBridge, ipcRenderer } from "electron";
+import type { IpcRendererEvent } from "electron";
 import type {
   AppSettings,
   CalendarConfig,
   LumicidateBridge,
   Routine,
   RoutineCompletion,
+  UpdateChannel,
+  UpdateStatus,
 } from "../shared/types.js";
 
 const bridge: LumicidateBridge = {
@@ -19,6 +22,17 @@ const bridge: LumicidateBridge = {
   notifyNow: (title: string, body: string) => ipcRenderer.invoke("notify:now", title, body),
   syncNotionTemplates: () => ipcRenderer.invoke("notion:sync"),
   syncGoogleCalendar: () => ipcRenderer.invoke("googleCalendar:sync"),
+  getAppVersion: () => ipcRenderer.invoke("app:getVersion"),
+  getUpdateStatus: () => ipcRenderer.invoke("update:getStatus"),
+  setUpdateChannel: (channel: UpdateChannel) => ipcRenderer.invoke("update:setChannel", channel),
+  checkForUpdates: () => ipcRenderer.invoke("update:check"),
+  downloadUpdate: () => ipcRenderer.invoke("update:download"),
+  quitAndInstall: () => ipcRenderer.invoke("update:install"),
+  onUpdateStatus: (callback: (status: UpdateStatus) => void) => {
+    const listener = (_event: IpcRendererEvent, status: UpdateStatus) => callback(status);
+    ipcRenderer.on("update:status", listener);
+    return () => ipcRenderer.removeListener("update:status", listener);
+  },
 };
 
 contextBridge.exposeInMainWorld("lumicidate", bridge);

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useAppStore } from "../state/appStore";
+import UpdateCard from "../components/UpdateCard";
 
 export default function Settings() {
   const { state, updateSettings } = useAppStore();
@@ -88,6 +89,8 @@ export default function Settings() {
       {syncStatus && (
         <p style={{ fontSize: 13, color: "var(--text-secondary)" }}>{syncStatus}</p>
       )}
+
+      <UpdateCard />
     </div>
   );
 }

@@ -5,7 +5,22 @@ import { store } from "./store.js";
 import { startNotificationScheduler } from "./notificationScheduler.js";
 import { fetchRoutineTemplatesFromNotion } from "./integrations/notion.js";
 import { pushCompletionsToGoogleCalendar } from "./integrations/googleCalendar.js";
-import type { AppState, CalendarConfig, Routine, RoutineCompletion, AppSettings } from "../shared/types.js";
+import {
+  checkForUpdates,
+  downloadUpdate,
+  getStatus,
+  initUpdater,
+  quitAndInstall,
+  setChannel,
+} from "./updater.js";
+import type {
+  AppState,
+  CalendarConfig,
+  Routine,
+  RoutineCompletion,
+  AppSettings,
+  UpdateChannel,
+} from "../shared/types.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const isDev = !app.isPackaged;
@@ -76,6 +91,21 @@ ipcMain.handle("settings:update", (_event, partial: Partial<AppSettings>) => {
   return getState();
 });
 
+ipcMain.handle("app:getVersion", () => app.getVersion());
+
+ipcMain.handle("update:getStatus", () => getStatus());
+
+ipcMain.handle("update:setChannel", (_event, channel: UpdateChannel) => {
+  const current = store.get("settings");
+  store.set("settings", { ...current, updates: { channel } });
+  setChannel(channel);
+  return getState();
+});
+
+ipcMain.handle("update:check", () => checkForUpdates());
+ipcMain.handle("update:download", () => downloadUpdate());
+ipcMain.handle("update:install", () => quitAndInstall());
+
 ipcMain.handle("notify:now", (_event, title: string, body: string) => {
   new Notification({ title, body }).show();
 });
@@ -108,6 +138,7 @@ ipcMain.handle("googleCalendar:sync", async () => {
 app.whenReady().then(() => {
   createWindow();
   stopScheduler = startNotificationScheduler(getState);
+  initUpdater(mainWindow!, store.get("settings").updates.channel);
 
   app.on("activate", () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();

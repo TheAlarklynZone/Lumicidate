@@ -8,6 +8,7 @@ const defaults: AppState = {
   settings: {
     notion: { apiKey: null, databaseId: null, lastSyncedAt: null },
     googleCalendar: { connected: false, calendarId: null, lastSyncedAt: null },
+    updates: { channel: "stable" },
   },
 };
 

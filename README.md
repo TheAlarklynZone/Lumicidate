@@ -35,6 +35,8 @@ src/              React renderer: pages, components, zustand store
 - `npm run build` — typecheck, build renderer, build electron main/preload
 - `npm test` — run the calendar engine and routine scheduling unit tests
 - `npm run typecheck` — TypeScript project check with no emit
+- `npm run package` — build an unpublished local installer with electron-builder
+- `npm run release` — build and publish a GitHub Release (used by CI; needs `GH_TOKEN`)
 
 ## Core concepts
 
@@ -47,3 +49,25 @@ src/              React renderer: pages, components, zustand store
   primary editor and never writes back.
 - **Desktop-only notifications**: no email — a minute-resolution scheduler in the main
   process fires native notifications using the custom calendar's own time math.
+
+## Release channels & auto-update
+
+Lumicidate ships on two kinds of release path, both distributed as GitHub Releases and
+checked in-app via `electron-updater`:
+
+- **Stable** — tag `vX.X.X` (e.g. `v1.4.0`). The main path; most users stay here.
+- **Alpha / Beta** — tag `vX.X.X-AlphaN` or `vX.X.X-BetaN` (e.g. `v1.4.0-Alpha1`,
+  `v1.4.0-Beta2`). Alternate prerelease paths.
+
+Pushing a matching tag triggers `.github/workflows/release.yml`, which runs
+`scripts/apply-tag-version.mjs` to translate the tag into the npm-compatible semver
+electron-builder expects (`v1.4.0-Alpha1` → `1.4.0-alpha.1`), then builds and publishes
+installers plus the per-channel update-feed file (`latest.yml` for Stable, `alpha.yml` /
+`beta.yml` for the alternates) via `electron-builder --publish always`.
+
+In the app, Settings → App updates lets a user pick which channel to follow (Stable, Beta,
+or Alpha) and check/download/install updates on it. Switching channels — including moving
+back from Alpha/Beta to Stable — is always allowed; `electron/updater.ts` sets
+`allowDowngrade: true` since returning to Stable can mean installing a lower version number
+than a prerelease that's currently running. The tag parsing rules live in `shared/version.ts`
+and are unit tested; `scripts/apply-tag-version.mjs` mirrors the same regex for CI.

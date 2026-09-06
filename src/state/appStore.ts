@@ -5,6 +5,7 @@ import type {
   CalendarConfig,
   Routine,
   RoutineCompletion,
+  UpdateChannel,
 } from "../../shared/types";
 
 interface AppStore {
@@ -16,6 +17,7 @@ interface AppStore {
   deleteRoutine: (routineId: string) => Promise<void>;
   recordCompletion: (completion: RoutineCompletion) => Promise<void>;
   updateSettings: (settings: Partial<AppSettings>) => Promise<void>;
+  setUpdateChannel: (channel: UpdateChannel) => Promise<void>;
 }
 
 export const useAppStore = create<AppStore>((set) => ({
@@ -49,6 +51,11 @@ export const useAppStore = create<AppStore>((set) => ({
 
   updateSettings: async (settings) => {
     const state = await window.lumicidate.updateSettings(settings);
+    set({ state });
+  },
+
+  setUpdateChannel: async (channel) => {
+    const state = await window.lumicidate.setUpdateChannel(channel);
     set({ state });
   },
 }));

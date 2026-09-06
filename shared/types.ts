@@ -1,5 +1,8 @@
 // Domain models shared between the Electron main process and the renderer (React) app.
 
+import type { UpdateChannel } from "./version.js";
+export type { UpdateChannel } from "./version.js";
+
 /** A single named unit of the user's custom calendar (a day-of-week name, or a month name). */
 export interface NamedUnit {
   name: string;
@@ -84,9 +87,17 @@ export interface GoogleCalendarSettings {
   lastSyncedAt: string | null;
 }
 
+/** Which release path the app checks for updates on. "stable" is the vX.X.X main path;
+ * "alpha"/"beta" are the vX.X.X-AlphaN / vX.X.X-BetaN alternate paths. Users can switch
+ * back and forth freely. */
+export interface UpdateSettings {
+  channel: UpdateChannel;
+}
+
 export interface AppSettings {
   notion: NotionSettings;
   googleCalendar: GoogleCalendarSettings;
+  updates: UpdateSettings;
 }
 
 export interface AppState {
@@ -94,6 +105,24 @@ export interface AppState {
   routines: Routine[];
   completions: RoutineCompletion[];
   settings: AppSettings;
+}
+
+export type UpdateStatusKind =
+  | "idle"
+  | "checking"
+  | "available"
+  | "not-available"
+  | "downloading"
+  | "downloaded"
+  | "error"
+  | "unsupported";
+
+export interface UpdateStatus {
+  kind: UpdateStatusKind;
+  channel: UpdateChannel;
+  version?: string;
+  percent?: number;
+  message?: string;
 }
 
 /** Contract for the IPC bridge exposed to the renderer as `window.lumicidate`. */
@@ -107,4 +136,11 @@ export interface LumicidateBridge {
   notifyNow: (title: string, body: string) => Promise<void>;
   syncNotionTemplates: () => Promise<{ importedCount: number }>;
   syncGoogleCalendar: () => Promise<{ syncedCount: number }>;
+  getAppVersion: () => Promise<string>;
+  getUpdateStatus: () => Promise<UpdateStatus>;
+  setUpdateChannel: (channel: UpdateChannel) => Promise<AppState>;
+  checkForUpdates: () => Promise<void>;
+  downloadUpdate: () => Promise<void>;
+  quitAndInstall: () => Promise<void>;
+  onUpdateStatus: (callback: (status: UpdateStatus) => void) => () => void;
 }
