@@ -2,6 +2,7 @@
   "name": "lumicidate",
   "version": "0.1.0",
   "description": "Custom routine & worldbuilding desktop app for creatives and neurodivergent folks.",
+  "author": "TheAlarklynZone",
   "private": true,
   "main": "dist-electron/electron/main.js",
   "type": "module",
@@ -56,14 +57,21 @@
       }
     ],
     "win": {
-      "target": ["nsis"]
+      "target": [{ "target": "nsis", "arch": ["x64", "arm64"] }]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
     },
     "mac": {
-      "target": ["dmg"],
+      "target": [
+        { "target": "dmg", "arch": ["x64", "arm64"] },
+        { "target": "zip", "arch": ["x64", "arm64"] }
+      ],
       "category": "public.app-category.productivity"
     },
     "linux": {
-      "target": ["AppImage"],
+      "target": [{ "target": "AppImage", "arch": ["x64", "arm64"] }],
       "category": "Utility"
     }
   }

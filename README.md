@@ -76,3 +76,20 @@ back from Alpha/Beta to Stable — is always allowed; `electron/updater.ts` sets
 `allowDowngrade: true` since returning to Stable can mean installing a lower version number
 than a prerelease that's currently running. The tag parsing rules live in `shared/version.ts`
 and are unit tested; `scripts/apply-tag-version.mjs` mirrors the same regex for CI.
+
+### Packaging targets
+
+Every release builds all three desktop platforms (the CI matrix in `release.yml` runs on
+`ubuntu-latest`, `windows-latest`, and `macos-latest`):
+
+| OS | Targets | Arch |
+| --- | --- | --- |
+| Windows | NSIS installer | x64, arm64 |
+| macOS | `.dmg` + `.zip` | x64, arm64 |
+| Linux | AppImage | x64, arm64 |
+
+The macOS `.zip` isn't optional — `electron-updater`'s Squirrel.Mac backend needs it to
+apply updates; the `.dmg` is just the initial-install artifact. Builds are currently
+**unsigned** (no code-signing certs configured yet), so Windows/macOS will show an
+"unknown publisher" warning until that's added — fine for internal testing, worth doing
+before a public release.
