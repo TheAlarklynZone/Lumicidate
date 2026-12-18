@@ -10,5 +10,5 @@ module.exports = {
     "react-hooks/exhaustive-deps": "warn",
     "@typescript-eslint/no-unused-vars": ["warn", { argsIgnorePattern: "^_" }],
   },
-  ignorePatterns: ["dist", "dist-electron", "node_modules"],
+  ignorePatterns: ["dist", "src-tauri", "node_modules"],
 };

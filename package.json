@@ -4,75 +4,39 @@
   "description": "Custom routine & worldbuilding desktop app for creatives and neurodivergent folks.",
   "author": "TheAlarklynZone",
   "private": true,
-  "main": "dist-electron/electron/main.js",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "dev:electron": "npm run build:electron && electron .",
-    "build": "tsc --noEmit && vite build && npm run build:electron",
-    "build:electron": "tsc -p electron/tsconfig.json",
+    "dev": "tauri dev",
+    "dev:web": "vite",
+    "build": "tauri build",
+    "build:web": "tsc --noEmit && vite build",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:rust": "cargo test --manifest-path src-tauri/Cargo.toml",
     "lint": "eslint . --ext .ts,.tsx",
     "preview": "vite preview",
-    "package": "npm run build && electron-builder --publish never",
-    "release": "npm run build && electron-builder --publish always"
+    "tauri": "tauri"
   },
   "dependencies": {
-    "electron-store": "^10.0.0",
-    "electron-updater": "^6.3.9",
+    "@tauri-apps/api": "^2.0.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "zustand": "^4.5.5"
   },
   "devDependencies": {
+    "@tauri-apps/cli": "^2.0.0",
     "@types/node": "^22.9.0",
     "@types/react": "^18.3.12",
     "@types/react-dom": "^18.3.1",
     "@typescript-eslint/eslint-plugin": "^8.15.0",
     "@typescript-eslint/parser": "^8.15.0",
     "@vitejs/plugin-react": "^4.3.3",
-    "electron": "^33.2.0",
-    "electron-builder": "^25.1.8",
     "eslint": "^8.57.1",
     "eslint-plugin-react-hooks": "^4.6.2",
     "eslint-plugin-react-refresh": "^0.4.14",
     "typescript": "^5.6.3",
     "vite": "^5.4.11",
     "vitest": "^2.1.5"
-  },
-  "build": {
-    "appId": "com.lumicidate.app",
-    "productName": "Lumicidate",
-    "files": ["dist/**/*", "dist-electron/**/*", "package.json"],
-    "directories": {
-      "output": "release"
-    },
-    "publish": [
-      {
-        "provider": "github",
-        "owner": "TheAlarklynZone",
-        "repo": "Lumicidate"
-      }
-    ],
-    "win": {
-      "target": [{ "target": "nsis", "arch": ["x64", "arm64"] }]
-    },
-    "nsis": {
-      "oneClick": false,
-      "allowToChangeInstallationDirectory": true
-    },
-    "mac": {
-      "target": [
-        { "target": "dmg", "arch": ["x64", "arm64"] },
-        { "target": "zip", "arch": ["x64", "arm64"] }
-      ],
-      "category": "public.app-category.productivity"
-    },
-    "linux": {
-      "target": [{ "target": "AppImage", "arch": ["x64", "arm64"] }],
-      "category": "Utility"
-    }
   }
 }

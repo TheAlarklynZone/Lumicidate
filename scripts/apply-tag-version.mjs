@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Converts a release tag (vX.X.X, vX.X.X-AlphaN, vX.X.X-BetaN) into the npm/electron-builder
-// semver electron-builder needs to pick the right update channel, and writes it into
+// Converts a release tag (vX.X.X, vX.X.X-AlphaN, vX.X.X-BetaN) into the semver Tauri needs
+// (src-tauri/tauri.conf.json reads its version from package.json), and writes it into
 // package.json before packaging. Mirrors the parsing rules in shared/version.ts — keep both
 // in sync if the tag format ever changes.
 import { readFileSync, writeFileSync } from "node:fs";

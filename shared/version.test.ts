@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isPrereleaseChannel, parseVersionTag, toElectronUpdaterChannel } from "./version.js";
+import { isPrereleaseChannel, parseVersionTag } from "./version.js";
 
 describe("parseVersionTag", () => {
   it("parses a stable tag", () => {
@@ -51,11 +51,4 @@ describe("isPrereleaseChannel", () => {
     expect(isPrereleaseChannel("beta")).toBe(true);
   });
 });
-
-describe("toElectronUpdaterChannel", () => {
-  it("maps stable to latest and passes through alpha/beta", () => {
-    expect(toElectronUpdaterChannel("stable")).toBe("latest");
-    expect(toElectronUpdaterChannel("alpha")).toBe("alpha");
-    expect(toElectronUpdaterChannel("beta")).toBe("beta");
-  });
-});
+

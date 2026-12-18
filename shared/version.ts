@@ -6,7 +6,7 @@ export type UpdateChannel = "stable" | "alpha" | "beta";
 export interface ParsedVersionTag {
   /** The tag as given, e.g. "v1.4.2-Alpha3". */
   tag: string;
-  /** Normalized semver usable by npm/electron-builder, e.g. "1.4.2-alpha.3". */
+  /** Normalized semver usable by npm/Tauri, e.g. "1.4.2-alpha.3". */
   semver: string;
   channel: UpdateChannel;
   major: number;
@@ -53,7 +53,3 @@ export function isPrereleaseChannel(channel: UpdateChannel): boolean {
   return channel !== "stable";
 }
 
-/** The channel identifier electron-updater expects; it calls the stable channel "latest". */
-export function toElectronUpdaterChannel(channel: UpdateChannel): string {
-  return channel === "stable" ? "latest" : channel;
-}

@@ -1,6 +1,7 @@
 // Pure, side-effect-free math for the user's custom calendar. Shared by the renderer
-// (rendering the dashboard/onboarding) and the Electron main process (scheduling
-// notifications), so it must not depend on React, Electron, or the DOM.
+// (rendering the dashboard/onboarding). The Rust backend keeps a port of the parts the
+// notification scheduler needs in src-tauri/src/calendar.rs; keep both in step. It must not
+// depend on React or the DOM.
 
 import type { CalendarConfig, CustomDate } from "./types.js";
 

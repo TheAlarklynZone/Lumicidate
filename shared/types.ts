@@ -1,4 +1,4 @@
-// Domain models shared between the Electron main process and the renderer (React) app.
+// Domain models shared between the renderer (React) app and the Rust backend (src-tauri/src/types.rs mirrors these).
 
 import type { UpdateChannel } from "./version.js";
 export type { UpdateChannel } from "./version.js";
@@ -125,7 +125,7 @@ export interface UpdateStatus {
   message?: string;
 }
 
-/** Contract for the IPC bridge exposed to the renderer as `window.lumicidate`. */
+/** Contract for the IPC bridge exposed to the renderer as `window.lumicidate` (see src/tauriBridge.ts). */
 export interface LumicidateBridge {
   getState: () => Promise<AppState>;
   setCalendar: (config: CalendarConfig) => Promise<AppState>;
