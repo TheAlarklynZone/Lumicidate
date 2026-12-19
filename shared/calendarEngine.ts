@@ -89,7 +89,12 @@ export function realDateToCustomDate(config: CalendarConfig, realDate: Date): Cu
   return dayIndexToCustomDate(config, dayIndex);
 }
 
-export function formatCustomDate(config: CalendarConfig, date: CustomDate): string {
+export function formatCustomDate(
+  config: CalendarConfig,
+  date: CustomDate,
+  { showMonth = true }: { showMonth?: boolean } = {}
+): string {
+  if (!showMonth) return `Day ${date.day}, Year ${date.year}`;
   const month = config.months[date.monthIndex];
   return `${month.name} ${date.day}, Year ${date.year}`;
 }

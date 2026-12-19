@@ -161,12 +161,40 @@ pub struct UpdateSettings {
     pub channel: UpdateChannel,
 }
 
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct NotificationSettings {
+    pub enabled: bool,
+}
+
+impl Default for NotificationSettings {
+    fn default() -> Self {
+        Self { enabled: true }
+    }
+}
+
+/// Which parts of a date the dashboard shows.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct DisplaySettings {
+    pub show_month: bool,
+    pub show_weekday: bool,
+}
+
+impl Default for DisplaySettings {
+    fn default() -> Self {
+        Self { show_month: true, show_weekday: true }
+    }
+}
+
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
 pub struct AppSettings {
     pub notion: NotionSettings,
     pub google_calendar: GoogleCalendarSettings,
     pub updates: UpdateSettings,
+    pub notifications: NotificationSettings,
+    pub display: DisplaySettings,
 }
 
 /// `Partial<AppSettings>` from the renderer: each present key replaces that whole section.
@@ -176,6 +204,8 @@ pub struct AppSettingsPatch {
     pub notion: Option<NotionSettings>,
     pub google_calendar: Option<GoogleCalendarSettings>,
     pub updates: Option<UpdateSettings>,
+    pub notifications: Option<NotificationSettings>,
+    pub display: Option<DisplaySettings>,
 }
 
 impl AppSettings {
@@ -188,6 +218,12 @@ impl AppSettings {
         }
         if let Some(updates) = patch.updates {
             self.updates = updates;
+        }
+        if let Some(notifications) = patch.notifications {
+            self.notifications = notifications;
+        }
+        if let Some(display) = patch.display {
+            self.display = display;
         }
     }
 }
@@ -290,6 +326,26 @@ mod tests {
         let state: AppState = serde_json::from_value(json!({ "routines": [] })).unwrap();
         assert!(state.calendar.is_none());
         assert_eq!(state.settings.updates.channel, UpdateChannel::Stable);
+    }
+
+    #[test]
+    fn notifications_default_to_on_for_data_saved_before_the_setting_existed() {
+        let state: AppState =
+            serde_json::from_value(json!({ "settings": { "updates": { "channel": "beta" } } })).unwrap();
+        assert!(state.settings.notifications.enabled);
+    }
+
+    #[test]
+    fn month_and_weekday_display_default_to_shown_and_save_independently() {
+        let state: AppState = serde_json::from_value(json!({})).unwrap();
+        assert!(state.settings.display.show_month && state.settings.display.show_weekday);
+
+        let mut settings = AppSettings::default();
+        let patch: AppSettingsPatch =
+            serde_json::from_value(json!({ "display": { "showMonth": false } })).unwrap();
+        settings.apply(patch);
+        assert!(!settings.display.show_month);
+        assert!(settings.display.show_weekday);
     }
 
     #[test]

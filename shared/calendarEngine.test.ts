@@ -57,6 +57,12 @@ describe("calendarEngine", () => {
     );
   });
 
+  it("formats a custom date without the month name", () => {
+    expect(formatCustomDate(config, { year: 1, monthIndex: 2, day: 9 }, { showMonth: false })).toBe(
+      "Day 9, Year 1"
+    );
+  });
+
   it("converts real dates to custom dates at the epoch", () => {
     const epochDate = { year: 1, monthIndex: 0, day: 1 };
     expect(realDateToCustomDate(config, new Date(config.epoch.realWorldDate))).toEqual(

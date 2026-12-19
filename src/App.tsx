@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { useAppStore } from "./state/appStore";
 import Sidebar from "./components/Sidebar";
-import Onboarding from "./pages/Onboarding";
 import Dashboard from "./pages/Dashboard";
 import Routines from "./pages/Routines";
 import Settings from "./pages/Settings";
@@ -16,16 +15,12 @@ export default function App() {
     void refresh();
   }, [refresh]);
 
-  if (isLoading || !state) {
+  if (isLoading || !state || !state.calendar) {
     return (
       <div className="empty-state" style={{ paddingTop: "4rem" }}>
         Loading Lumicidate…
       </div>
     );
-  }
-
-  if (!state.calendar) {
-    return <Onboarding />;
   }
 
   return (

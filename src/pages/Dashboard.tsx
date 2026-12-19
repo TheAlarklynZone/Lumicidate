@@ -14,6 +14,7 @@ export default function Dashboard() {
   const calendar = state!.calendar!;
   const routines = state!.routines;
   const completions = state!.completions;
+  const { showMonth, showWeekday } = state!.settings.display;
 
   const currentDate = useMemo(() => today(calendar), [calendar]);
   const dueToday = useMemo(
@@ -54,8 +55,10 @@ export default function Dashboard() {
 
   return (
     <div>
-      <p className="page-title">Today, {getWeekdayName(calendar, currentDate)}</p>
-      <p className="page-subtitle">{formatCustomDate(calendar, currentDate)}</p>
+      <p className="page-title">
+        {showWeekday ? `Today, ${getWeekdayName(calendar, currentDate)}` : "Today"}
+      </p>
+      <p className="page-subtitle">{formatCustomDate(calendar, currentDate, { showMonth })}</p>
 
       <div className="grid" style={{ gridTemplateColumns: "2fr 1fr" }}>
         <div className="card">
@@ -82,7 +85,7 @@ export default function Dashboard() {
             upcoming.map(({ date, routines: due }) => (
               <div key={`${date.year}-${date.monthIndex}-${date.day}`} style={{ marginBottom: "0.75rem" }}>
                 <p style={{ margin: "0 0 0.35rem", fontSize: 12, color: "var(--text-secondary)" }}>
-                  {formatCustomDate(calendar, date)}
+                  {formatCustomDate(calendar, date, { showMonth })}
                 </p>
                 {due.map((routine) => (
                   <p key={routine.id} style={{ margin: "0 0 0.25rem", fontSize: 13 }}>

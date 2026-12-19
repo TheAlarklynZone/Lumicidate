@@ -21,6 +21,9 @@ const MAX_REMEMBERED: usize = 10_000;
 /// per custom day; fired reminders are remembered in `notified`.
 pub fn due_notifications(state: &AppState, now_ms: i64, notified: &mut HashSet<String>) -> Vec<String> {
     let mut fire = Vec::new();
+    if !state.settings.notifications.enabled {
+        return fire;
+    }
     let Some(calendar) = state.calendar.as_ref().filter(|c| is_usable(c)) else {
         return fire;
     };
@@ -140,6 +143,14 @@ mod tests {
         let mut no_calendar = state_with(Some("09:00"));
         no_calendar.calendar = None;
         assert!(due_notifications(&no_calendar, due, &mut HashSet::new()).is_empty());
+    }
+
+    #[test]
+    fn stays_silent_when_notifications_are_turned_off() {
+        let mut state = state_with(Some("09:00"));
+        state.settings.notifications.enabled = false;
+        let due = nine_am(&state);
+        assert!(due_notifications(&state, due, &mut HashSet::new()).is_empty());
     }
 
     #[test]

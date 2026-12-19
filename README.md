@@ -55,7 +55,7 @@ src/              React renderer: pages, components, zustand store, tauriBridge.
 
 ## Core concepts
 
-- **Custom calendar first**: onboarding defines the world's days-of-week, months, and
+- **Custom calendar first**: the app opens on a starter calendar; Settings lets you define your world's days-of-week, months, and
   day length; the entire app renders dates through that lens.
 - **Routines**: recurring tasks with `quick` / `regular` / `max` modes, flexible schedule
   types (daily, weekly, every-N-days, one-off), optional time-of-day, and auto-pause after

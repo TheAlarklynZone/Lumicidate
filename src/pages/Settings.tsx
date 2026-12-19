@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useAppStore } from "../state/appStore";
 import UpdateCard from "../components/UpdateCard";
+import CalendarEditor from "../components/CalendarEditor";
 
 export default function Settings() {
   const { state, updateSettings } = useAppStore();
@@ -35,7 +36,55 @@ export default function Settings() {
   return (
     <div>
       <p className="page-title">Settings</p>
-      <p className="page-subtitle">Connect Notion (read-only) and Google Calendar sync.</p>
+      <p className="page-subtitle">Shape your calendar, connect Notion (read-only), and set up Google Calendar sync.</p>
+
+      <CalendarEditor />
+
+      <div className="card">
+        <p style={{ marginTop: 0, fontWeight: 500 }}>Display</p>
+        <label style={{ display: "flex", gap: "0.6rem", alignItems: "center", cursor: "pointer" }}>
+          <input
+            type="checkbox"
+            checked={settings.display.showMonth}
+            onChange={(e) =>
+              void updateSettings({ display: { ...settings.display, showMonth: e.target.checked } })
+            }
+          />
+          Show the month
+        </label>
+        <label
+          style={{ display: "flex", gap: "0.6rem", alignItems: "center", cursor: "pointer", marginTop: "0.5rem" }}
+        >
+          <input
+            type="checkbox"
+            checked={settings.display.showWeekday}
+            onChange={(e) =>
+              void updateSettings({ display: { ...settings.display, showWeekday: e.target.checked } })
+            }
+          />
+          Show the weekday
+        </label>
+      </div>
+
+      <div className="card">
+        <p style={{ marginTop: 0, fontWeight: 500 }}>Notifications</p>
+        <label style={{ display: "flex", gap: "0.6rem", alignItems: "center", cursor: "pointer" }}>
+          <input
+            type="checkbox"
+            checked={settings.notifications.enabled}
+            onChange={(e) => void updateSettings({ notifications: { enabled: e.target.checked } })}
+          />
+          Desktop notifications when a routine is due
+        </label>
+        <div style={{ marginTop: "0.75rem" }}>
+          <button
+            className="btn btn-secondary"
+            onClick={() => void window.lumicidate.notifyNow("Lumicidate", "Notifications are working.")}
+          >
+            Send test notification
+          </button>
+        </div>
+      </div>
 
       <div className="card">
         <p style={{ marginTop: 0, fontWeight: 500 }}>Notion (read-only)</p>

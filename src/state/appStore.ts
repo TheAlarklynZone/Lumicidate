@@ -7,6 +7,7 @@ import type {
   RoutineCompletion,
   UpdateChannel,
 } from "../../shared/types";
+import { createDefaultCalendar } from "../../shared/defaultCalendar";
 
 interface AppStore {
   state: AppState | null;
@@ -25,7 +26,12 @@ export const useAppStore = create<AppStore>((set) => ({
   isLoading: true,
 
   refresh: async () => {
-    const state = await window.lumicidate.getState();
+    let state = await window.lumicidate.getState();
+    if (!state.calendar) {
+      // First launch: start from a default calendar (saved so its start date stays fixed)
+      // and let the user reshape it in Settings.
+      state = await window.lumicidate.setCalendar(createDefaultCalendar());
+    }
     set({ state, isLoading: false });
   },
 

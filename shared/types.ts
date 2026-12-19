@@ -94,10 +94,23 @@ export interface UpdateSettings {
   channel: UpdateChannel;
 }
 
+export interface NotificationSettings {
+  /** Whether due routines pop a desktop notification. */
+  enabled: boolean;
+}
+
+/** Which parts of a date the dashboard shows. */
+export interface DisplaySettings {
+  showMonth: boolean;
+  showWeekday: boolean;
+}
+
 export interface AppSettings {
   notion: NotionSettings;
   googleCalendar: GoogleCalendarSettings;
   updates: UpdateSettings;
+  notifications: NotificationSettings;
+  display: DisplaySettings;
 }
 
 export interface AppState {
